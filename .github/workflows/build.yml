@@ -1,0 +1,23 @@
+name: build
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configurar
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
+      - name: Compilar
+        run: cmake --build build --config Release --parallel 3
+      - name: Empaquetar
+        working-directory: build/REVCHOP_artefacts/Release
+        run: cmake -E tar cf ../../../REVCHOP-${{ matrix.os }}.zip --format=zip .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: REVCHOP-${{ matrix.os }}
+          path: REVCHOP-${{ matrix.os }}.zip
